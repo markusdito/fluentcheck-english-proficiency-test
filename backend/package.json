@@ -25,34 +25,37 @@
   "license": "ISC",
   "type": "module",
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.1095.0",
-    "@aws-sdk/s3-request-presigner": "^3.1095.0",
-    "@prisma/adapter-pg": "^7.8.0",
-    "@prisma/client": "^7.8.0",
+    "@aws-sdk/client-s3": "^3.1195.0",
+    "@aws-sdk/s3-request-presigner": "^3.1195.0",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
     "bcrypt": "^6.0.0",
     "bcryptjs": "^3.0.3",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
-    "express": "^5.2.1",
-    "express-rate-limit": "^8.7.0",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
     "google-auth-library": "10.9.1",
     "jsonwebtoken": "^9.0.3",
-    "pg": "^8.21.0",
-    "prisma": "^7.8.0",
-    "zod": "4.4.3"
+    "pg": "^8.23.1",
+    "prisma": "^7.10.1",
+    "zod": "4.6.7"
   },
   "devDependencies": {
-    "@testcontainers/postgresql": "^12.1.0",
+    "@testcontainers/postgresql": "^12.2.3",
     "@types/cookie-parser": "^1.4.10",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "^9.0.10",
-    "@types/node": "^25.9.1",
+    "@types/node": "^25.9.13",
     "nodemon": "^3.1.14",
-    "ts-node-dev": "^2.0.0",
-    "tsx": "^4.22.4",
+    "tsx": "^4.23.16",
     "typescript": "^6.0.3",
-    "yaml": "^2.9.0"
+    "yaml": "^2.9.1"
+  },
+  "overrides": {
+    "effect": "^3.22.6",
+    "mysql2": "^3.27.0"
   }
 }
