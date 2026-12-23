@@ -3,7 +3,7 @@
  * this version on the Submission and refuses a start without it, so bump it
  * together with CONSENT_TEXT_VERSION in the backend whenever the text changes.
  */
-export const CONSENT_TEXT_VERSION = "2026-10-09.2";
+export const CONSENT_TEXT_VERSION = "2026-12-23";
 
 export const CONSENT_POINTS: Array<{ title: string; body: string }> = [
   {
@@ -16,7 +16,7 @@ export const CONSENT_POINTS: Array<{ title: string; body: string }> = [
   },
   {
     title: "Who can see it",
-    body: "Only the Examiners assigned to your test and FluentCheck administrators.",
+    body: "Only you, the Examiners assigned to your test and FluentCheck administrators.",
   },
   {
     title: "How long it is kept",

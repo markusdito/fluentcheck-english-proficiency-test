@@ -5,7 +5,7 @@ Status: Draft for review
 Owner: SpeakNusa product
 Source repo: FluentCheck (`fluentcheck-english-proficiency-test`)
 Source spec: *CEFR B1 Speaking Assessment — Technical & Administration Rules* (catatan Risang)
-Last updated: 2026-10-08
+Last updated: 2026-12-23
 
 ### Changes from 0.1.0
 
@@ -200,7 +200,7 @@ Manage users/roles, Test Sets A–F + prompt audio + Part 3 option icons, paymen
 - FR-4.1 There is no separate proctoring recording. The webcam is recorded only as part of each Answer video (FR-3.5); preparation and prompt playback are not recorded.
 - FR-4.2 A webcam self-view stays visible during the test so the student knows the camera is on.
 - FR-4.3 If the camera stream drops while an Answer is recording, the test continues with whatever the recorder captures, and the Answer is flagged as a technical failure (FR-3.7).
-- FR-4.4 Answer videos are viewable only by the 2 **assigned Examiners** and by Admins reviewing a flag, via time-limited signed URLs. The student cannot view them after the test. Every view is audited.
+- FR-4.4 Answer videos are viewable only by the student who recorded them, the 2 **assigned Examiners**, and Admins, via time-limited signed URLs. The student can view them once the test is finished, but not for an `ABANDONED` Submission. Every view is audited.
 - FR-4.5 The Examiner can raise an **integrity concern** on an Answer with a timestamp and note. It flags the Submission for Admin review (FR-2.9).
 
 ### FR-5 Upload & verification
@@ -240,7 +240,7 @@ Manage users/roles, Test Sets A–F + prompt audio + Part 3 option icons, paymen
 - FR-9.4 Each overall band is that Examiner's own judgement of the whole Submission. It is **not** derived from that Examiner's criteria; the server stores it as entered.
 - FR-9.5 Submission result = the **mean of the 2 Scores**: overall band = mean of the 2 overall bands, and each criterion band = mean of the 2 Examiners' bands for that criterion. Means are not rounded to a half-band and are shown to 2 decimal places (e.g. 4.5 and 5.0 → 4.75).
 - FR-9.6 **Scoring finalization** commits each completed assignment. The Submission stays `SCORING` after the first and moves to `SCORED` when both are completed.
-- FR-9.7 Result report shows: overall band and 4 criterion bands (the 2-Examiner means), written feedback from both Examiners, Test Set, date, submission reference. No per-Answer breakdown, no individual Examiner Scores, and no examiner identity. Answer videos are not viewable or downloadable by the student in v1.
+- FR-9.7 Result report shows: overall band and 4 criterion bands (the 2-Examiner means), written feedback from both Examiners, Test Set, date, submission reference. No per-Answer breakdown, no individual Examiner Scores, and no examiner identity. The student can watch their own Answer videos beside each question, at every status after the test is finished (FR-4.4). There is no download control.
 - FR-9.8 Scoring system tag: `RUBRIC_6` (v1). Legacy `LEGACY_100` records remain readable but are never written for new SpeakNusa submissions. Submissions scored under 0.1.0 (per-Answer Scores from 2 Examiners) remain readable with their original aggregation.
 - FR-9.9 A Submission with an open technical-failure or integrity flag cannot be scored. The Admin either **dismisses** the flag (false alarm, e.g. a brief camera glitch with complete speech; scoring continues) or **confirms** it, which voids the Submission with a free retake (FR-2.9). Confirmed flags are never scored "as-is".
 
@@ -300,7 +300,7 @@ Given `RUBRIC_CRITERIA = [pronunciation, fluency, vocabulary, grammar]`:
 | Timing accuracy | Auto-start / auto-stop within ±250 ms of the countdown; countdowns driven by a monotonic clock, not by `setInterval` drift. |
 | Performance | Presigned-URL issuance p95 < 300 ms; prompt audio start latency < 1 s on broadband; examiner video seek responsive. |
 | Upload reliability | Successful upload rate > 99%; resume/retry on transient network loss; partial recordings preserved on failure; `FAILED` state always actionable. |
-| Privacy & security | Informed consent before any capture; media streams never leave the device except the recorded uploads; signed URLs short-lived; no media in logs; Answer videos limited to the assigned Examiners + Admins, every view audited; deletion after the scoring period per UU PDP. |
+| Privacy & security | Informed consent before any capture; media streams never leave the device except the recorded uploads; signed URLs short-lived; no media in logs; Answer videos limited to the student who recorded them, the assigned Examiners and Admins, every view audited; deletion after the scoring period per UU PDP. |
 | Availability | "Assessment unavailable" path distinct from generic 500s; admin alert on persistent Test Set gaps. |
 | Accessibility | WCAG 2.2 AA for test + scoring screens; keyboard-complete; timed steps announced to assistive tech. |
 

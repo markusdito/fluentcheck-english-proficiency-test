@@ -47,7 +47,7 @@ const items = [
   {
     id: "access",
     q: "Who can see my recordings?",
-    a: "Only your assigned examiners and administrators, through short-lived signed playback links. Retention holds and purge requests govern how long evidence is kept.",
+    a: "Only you, your assigned examiners and administrators, through short-lived signed playback links. Retention holds and purge requests govern how long evidence is kept.",
   },
 ];
 
