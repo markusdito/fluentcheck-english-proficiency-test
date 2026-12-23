@@ -431,7 +431,9 @@ Assessment starts. See ADR-0021.
 The answer flow has three server-visible stages:
 
 1. The student requests a presigned URL for an owned ManifestEntry.
-2. The browser sends the media bytes directly to R2 with PUT.
+2. The browser sends the media bytes directly to R2 with PUT. The URL signs
+   `If-None-Match: *`, so the browser must send that header and R2 refuses a
+   second PUT to the same key with 412, before and after confirmation.
 3. The student asks the backend to confirm; the backend HEADs the expected
    object and checks existence, non-empty size, declared MIME, key shape, and
    the 100 MB answer limit.

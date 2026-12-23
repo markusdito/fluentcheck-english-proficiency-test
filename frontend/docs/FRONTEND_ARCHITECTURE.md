@@ -242,8 +242,9 @@ an ID embedded in the URL.
 The browser upload sequence is:
 
 1. upload-api.ts requests a presigned URL for the current manifest entry.
-2. The browser sends the Blob directly to R2 with PUT and the declared
-   Content-Type.
+2. The browser sends the Blob directly to R2 with PUT, the declared
+   Content-Type and `If-None-Match: *`. A 412 means this link's bytes are
+   already stored, so the browser goes on to confirm.
 3. The browser calls the backend confirmation endpoint.
 4. The UI marks the entry uploaded only after that confirmation succeeds.
 

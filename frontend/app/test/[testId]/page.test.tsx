@@ -525,6 +525,30 @@ describe("TestPage strict exam flow", () => {
     presign.resolve({ answerId: "a", presignedUrl: "https://storage.example/upload", storageKey: "k" });
   });
 
+  it("uploads takes write-once and retries a dropped connection on a fresh link", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      mocks.getPresignedUrl
+        .mockResolvedValueOnce({ answerId: "a", presignedUrl: "https://storage.example/first", storageKey: "k1" })
+        .mockResolvedValueOnce({ answerId: "a", presignedUrl: "https://storage.example/second", storageKey: "k2" });
+      mocks.uploadToR2.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+      const view = await renderPage();
+      await screen.findByRole("heading", { name: "Part 1 · Task 1A" });
+      await recordCurrentSlot(view, onComplete);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(20_000);
+      });
+
+      expect(mocks.uploadToR2.mock.calls.map(([url, , options]) => [url, options])).toEqual([
+        ["https://storage.example/first", { writeOnce: true }],
+        ["https://storage.example/second", { writeOnce: true }],
+      ]);
+      expect(mocks.confirmUpload).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("warns before leaving and keeps Leave disabled while an upload has failed", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {

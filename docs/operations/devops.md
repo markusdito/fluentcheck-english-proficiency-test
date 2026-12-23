@@ -300,7 +300,7 @@ rules before anything else.
 | --- | --- | --- |
 | GitHub | Code, Actions, deploy secrets, ghcr packages | `.github/workflows/` |
 | Managed PostgreSQL | All application data | `DATABASE_URL` in `backend.env` |
-| Cloudflare R2 | Answer videos, prompt audio, option icons | `R2_*` in `backend.env` |
+| Cloudflare R2 | Answer videos, prompt audio, option icons. The bucket's CORS policy must allow `PUT` from the site's origin with `AllowedHeaders` covering `Content-Type` and `If-None-Match`; without the second, every answer upload fails. | `R2_*` in `backend.env` |
 | Grafana Cloud (Loki) | Assessment-initialization telemetry, dashboard, alerts | `OBSERVABILITY_*` in `backend.env`, `ops/grafana/` |
 | Google Cloud Console | OAuth client. The redirect URI must be exactly `https://fluentcheck.duckdns.org/backend-api/auth/google/callback`. | `GOOGLE_*` in `backend.env`, `backend/docs/GOOGLE_AUTH.md` |
 | iPaymu | Payment checkout and callbacks. Every success callback triggers an outbound `POST /api/v2/transaction` check, so production needs the server's outbound IP registered in the iPaymu dashboard, the same as checkout. | `IPAYMU_*` in `backend.env` |

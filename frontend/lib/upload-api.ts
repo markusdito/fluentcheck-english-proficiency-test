@@ -42,16 +42,27 @@ export async function getPresignedUrl(
 /**
  * Upload a video blob directly to R2 using a presigned URL.
  * This uploads directly to Cloudflare — no server bandwidth used.
+ *
+ * `writeOnce` is required for Answer links, which sign `If-None-Match: *` so a
+ * stored take cannot be replaced. Each link has its own storage key, so a 412
+ * means these bytes already landed and only the response was lost.
  */
-export async function uploadToR2(presignedUrl: string, blob: Blob): Promise<void> {
+export async function uploadToR2(
+  presignedUrl: string,
+  blob: Blob,
+  { writeOnce = false }: { writeOnce?: boolean } = {},
+): Promise<void> {
   const response = await fetch(presignedUrl, {
     method: "PUT",
     body: blob,
     mode: "cors",
     headers: {
       "Content-Type": normalizeVideoMimeType(blob.type),
+      ...(writeOnce ? { "If-None-Match": "*" } : {}),
     },
   });
+
+  if (writeOnce && response.status === 412) return;
 
   if (!response.ok) {
     const text = await response.text().catch(() => "unknown error");
