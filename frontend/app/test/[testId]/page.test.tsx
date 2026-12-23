@@ -851,4 +851,30 @@ describe("TestPage strict exam flow", () => {
     await renderPage();
     await waitFor(() => expect(mocks.initializeTest).toHaveBeenCalledWith("student-1", CONSENT_TEXT_VERSION));
   });
+
+  it("keeps the running Assessment when a background session refresh fails", async () => {
+    const view = await renderPage();
+    await screen.findByRole("heading", { name: "Part 1 · Task 1A" });
+    await startSlot(onComplete);
+
+    mocks.assessmentStart.sessionError = new TypeError("Failed to fetch") as never;
+    await rerenderPage(view);
+
+    expect(screen.queryByRole("heading", { name: "Session unavailable" })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Part 1 · Task 1A" })).toBeInTheDocument();
+    expect(mocks.abandonSubmissionOnLeave).not.toHaveBeenCalled();
+  });
+
+  it("keeps loading questions when a session refresh fails before they arrive", async () => {
+    mocks.initializeTest.mockReturnValue(new Promise(() => {}));
+    mocks.assessmentStart.sessionError = new TypeError("Failed to fetch") as never;
+    await renderPage();
+    expect(await screen.findByText("Loading questions…")).toBeInTheDocument();
+  });
+
+  it("shows the error screen when the session never loaded", async () => {
+    Object.assign(mocks.assessmentStart, { studentId: null, sessionError: new TypeError("Failed to fetch") });
+    await renderPage();
+    expect(await screen.findByRole("heading", { name: "Session unavailable" })).toBeInTheDocument();
+  });
 });

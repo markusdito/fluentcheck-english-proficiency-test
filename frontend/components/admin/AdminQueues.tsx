@@ -118,7 +118,7 @@ export function AdminQueues() {
       </div>
     );
   }
-  if (queuesQuery.isError) {
+  if (queuesQuery.isLoadingError) {
     return <p className={`${empty} mt-14`}>Review queues could not be loaded. Refresh to try again.</p>;
   }
 
@@ -267,7 +267,7 @@ export function ExaminerWorkload() {
         <div className={`${card} flex justify-center`}>
           <Loader2 className="size-6 animate-spin text-sn-muted" role="status" aria-label="Loading workload" />
         </div>
-      ) : examinersQuery.isError ? (
+      ) : examinersQuery.isLoadingError ? (
         <p className={empty}>Examiner workload could not be loaded. Refresh to try again.</p>
       ) : examinersQuery.data.length === 0 ? (
         <p className={empty}>No active examiners.</p>

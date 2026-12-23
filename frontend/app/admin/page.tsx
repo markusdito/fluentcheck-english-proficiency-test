@@ -43,7 +43,7 @@ export default function AdminOverviewPage() {
     );
   }
 
-  if (statsQuery.isError) {
+  if (statsQuery.isLoadingError) {
     return (
       <div className={`${card} text-center`}>
         <p className="text-[15px] text-sn-muted">Failed to load admin stats. Please try again.</p>
@@ -171,7 +171,7 @@ export default function AdminOverviewPage() {
           <div className={`${card} flex justify-center`}>
             <Loader2 className="size-6 animate-spin text-sn-muted" role="status" aria-label="Loading assignments" />
           </div>
-        ) : assignmentsQuery.isError ? (
+        ) : assignmentsQuery.isLoadingError ? (
           <p className={empty}>Existing examiner assignments could not be loaded. Refresh to try again.</p>
         ) : (
           <AssignmentList assignments={assignmentsQuery.data ?? []} />

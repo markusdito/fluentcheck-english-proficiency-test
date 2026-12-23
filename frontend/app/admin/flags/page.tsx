@@ -157,7 +157,7 @@ export default function AdminFlagsPage() {
           <div className="flex h-64 items-center justify-center">
             <Loader2 className="size-8 animate-spin text-sn-muted" role="status" aria-label="Loading" />
           </div>
-        ) : flagsQuery.isError ? (
+        ) : flagsQuery.isLoadingError ? (
           <div className={`${card} text-center`}>
             <p className="text-[15px] text-sn-muted">Failed to load flags.</p>
             <button type="button" className={`${primaryButton} mt-5`} onClick={() => flagsQuery.refetch()}>

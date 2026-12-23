@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import AdminQuestionsPage from "@/app/admin/questions/page";
 import { ApiError } from "@/lib/api";
+import { failBackgroundRefetch } from "@/lib/testing/failed-refetch";
 
 const mocks = vi.hoisted(() => ({
   fetchAdminQuestions: vi.fn(),
@@ -26,11 +27,12 @@ function renderPage() {
     defaultOptions: { queries: { retry: false } },
   });
 
-  return render(
+  render(
     <QueryClientProvider client={client}>
       <AdminQuestionsPage />
     </QueryClientProvider>,
   );
+  return client;
 }
 
 describe("AdminQuestionsPage edit mode", () => {
@@ -390,5 +392,24 @@ describe("AdminQuestionsPage edit mode", () => {
     expect(screen.getByLabelText("Question retired")).toBeInTheDocument();
     expect(screen.getByLabelText("Task retired")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Restore task" })).toBeInTheDocument();
+  });
+
+  it("keeps unsaved edits when a background refresh fails", async () => {
+    const user = userEvent.setup();
+    const client = renderPage();
+    await user.click(await screen.findByRole("button", { name: "Edit" }));
+    await user.type(screen.getByLabelText("New task prompt"), "Describe your town");
+
+    mocks.fetchAdminQuestions.mockRejectedValue(new Error("offline"));
+    mocks.fetchTestSets.mockRejectedValue(new Error("offline"));
+    await failBackgroundRefetch(client, ["admin"]);
+
+    expect(screen.getByLabelText("New task prompt")).toHaveValue("Describe your town");
+  });
+
+  it("shows the error state when the questions never loaded", async () => {
+    mocks.fetchAdminQuestions.mockRejectedValue(new Error("offline"));
+    renderPage();
+    expect(await screen.findByText("Failed to load questions. Please try again.")).toBeInTheDocument();
   });
 });

@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import AdminUsersPage from "@/app/admin/users/page";
 import { ApiError } from "@/lib/api";
+import { failBackgroundRefetch } from "@/lib/testing/failed-refetch";
 
 const mocks = vi.hoisted(() => ({
   fetchAdminUsers: vi.fn(),
@@ -26,11 +27,12 @@ function renderPage() {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
-  return render(
+  render(
     <QueryClientProvider client={queryClient}>
       <AdminUsersPage />
     </QueryClientProvider>,
   );
+  return queryClient;
 }
 
 describe("admin role transition review", () => {
@@ -178,5 +180,30 @@ describe("admin role transition review", () => {
         "The account changed while you were reviewing it. Refresh and try again.",
       ),
     ).toBeInTheDocument();
+  });
+
+  it("keeps the user list and chosen replacements when a background refresh fails", async () => {
+    const user = userEvent.setup();
+    const client = renderPage();
+    await screen.findByText("target-examiner");
+    await user.selectOptions(screen.getAllByRole("combobox")[1]!, "STUDENT");
+    await user.selectOptions(
+      await screen.findByLabelText("Replacement for assignment assignment-1"),
+      replacement.id,
+    );
+
+    mocks.fetchAdminUsers.mockRejectedValue(new Error("offline"));
+    mocks.fetchRoleTransitionPreview.mockRejectedValue(new Error("offline"));
+    await failBackgroundRefetch(client, ["admin"]);
+
+    expect(screen.getByText("target-examiner")).toBeInTheDocument();
+    expect(screen.getByLabelText("Replacement for assignment assignment-1")).toHaveValue(replacement.id);
+    expect(screen.getByRole("button", { name: "Apply role change" })).toBeEnabled();
+  });
+
+  it("shows the error state when the users never loaded", async () => {
+    mocks.fetchAdminUsers.mockReset().mockRejectedValue(new Error("offline"));
+    renderPage();
+    expect(await screen.findByText("Failed to load users. Please try again.")).toBeInTheDocument();
   });
 });

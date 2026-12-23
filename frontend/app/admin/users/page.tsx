@@ -316,7 +316,7 @@ export default function AdminUsersPage() {
               <Loader2 className="size-4 animate-spin" aria-hidden="true" />
               Loading assignment impact…
             </div>
-          ) : rolePreviewQuery.isError ? (
+          ) : rolePreviewQuery.isLoadingError ? (
             <p className={`${errorText} mt-5`}>
               {roleTransitionErrorMessage(rolePreviewQuery.error)}
             </p>
@@ -353,7 +353,6 @@ export default function AdminUsersPage() {
               disabled={
                 roleBusy !== null ||
                 rolePreviewQuery.isPending ||
-                rolePreviewQuery.isError ||
                 !rolePreviewQuery.data ||
                 !canApplyTransition(rolePreviewQuery.data, reassignmentMap)
               }
@@ -367,7 +366,7 @@ export default function AdminUsersPage() {
         </div>
       )}
 
-      {usersQuery.isError ? (
+      {usersQuery.isLoadingError ? (
         <p className={empty}>Failed to load users. Please try again.</p>
       ) : usersQuery.isPending ? (
         <div className="flex h-64 items-center justify-center">

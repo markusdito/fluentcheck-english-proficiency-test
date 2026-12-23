@@ -79,7 +79,6 @@ export default function TestPage({ params }: { params: Promise<{ testId: string 
     monitorError,
     studentId,
     sessionPending,
-    sessionError,
     isLoading: mediaLoading,
   } = useAssessmentStart();
 
@@ -587,7 +586,7 @@ export default function TestPage({ params }: { params: Promise<{ testId: string 
   };
 
   // Loading while the authenticated Student, media, and manifest are prepared.
-  if (phase === "loading" && !fetchError && !sessionError && (sessionPending || (Boolean(studentId) && mediaReady && Boolean(consentVersion)))) {
+  if (phase === "loading" && !fetchError && (sessionPending || (Boolean(studentId) && mediaReady && Boolean(consentVersion)))) {
     return (
       <PageState>
         <Loader2 className="mx-auto size-8 animate-spin text-sn-muted" aria-hidden="true" />
@@ -638,7 +637,8 @@ export default function TestPage({ params }: { params: Promise<{ testId: string 
     );
   }
 
-  if (sessionError || (!sessionPending && !studentId)) {
+  // A failed session refresh keeps the last known Student, so a running Assessment continues.
+  if (!sessionPending && !studentId) {
     return (
       <PageState>
         <h1 className={h3}>Session unavailable</h1>

@@ -50,6 +50,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     if (user && user.role !== "ADMIN") {
       router.replace("/dashboard");
     } else if (
+      // A failed background refresh keeps the last known admin on the page.
+      !user &&
       session.error &&
       !(session.error instanceof ApiError && session.error.statusCode === 401)
     ) {

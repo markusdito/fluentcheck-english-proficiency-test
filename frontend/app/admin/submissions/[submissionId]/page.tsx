@@ -74,7 +74,7 @@ export default function AdminSubmissionDetailPage({
     );
   }
 
-  if (submissionQuery.isError || !submission) {
+  if (!submission) {
     const error = submissionQuery.error;
     return (
       <div className={`${card} mx-auto max-w-lg text-center`} role="alert">
@@ -300,7 +300,7 @@ export default function AdminSubmissionDetailPage({
                 )}
                 {assignment.reassignable && (
                   <div className="sm:col-span-3">
-                    {examinersQuery.isError ? (
+                    {examinersQuery.isLoadingError ? (
                       <p className="text-sm text-sn-muted">Examiners could not be loaded. Refresh to try again.</p>
                     ) : (
                       <ReassignAssignmentForm

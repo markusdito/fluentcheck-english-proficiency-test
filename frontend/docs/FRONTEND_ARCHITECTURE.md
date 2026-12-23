@@ -361,6 +361,12 @@ does not mark an Answer complete. A server-side assessment-unavailable
 response is an initialization failure that can be retried; it is not a
 client-side empty test.
 
+A failed background refresh never replaces a loaded page, because that would
+discard unsaved input. TanStack Query keeps data when a refetch fails but also
+sets isError, so gate full error screens on missing data or isLoadingError, not
+on isError. The Examiner assignment page is stricter: a 403 or 404 on refresh
+means the assignment is no longer theirs, and closes the page.
+
 ## 10. Compatibility and planned behavior
 
 frontend/lib/test-api.ts retains legacy question-fetch helpers for

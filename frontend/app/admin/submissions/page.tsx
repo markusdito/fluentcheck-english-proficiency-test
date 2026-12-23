@@ -137,7 +137,7 @@ export default function AdminSubmissionsPage() {
         <div className="flex h-64 items-center justify-center">
           <Loader2 className="size-8 animate-spin text-sn-muted" role="status" aria-label="Loading" />
         </div>
-      ) : submissionsQuery.isError ? (
+      ) : submissionsQuery.isLoadingError ? (
         <div className={`${card} text-center`}>
           <p className="text-[15px] text-sn-muted">Failed to load submissions. Please try again.</p>
           <button type="button" className={`${primaryButton} mt-5`} onClick={() => submissionsQuery.refetch()}>

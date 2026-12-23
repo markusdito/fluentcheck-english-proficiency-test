@@ -73,14 +73,15 @@ export default function DashboardPage() {
   const dataLoading =
     (user?.role === "STUDENT" && dashboardQuery.isPending) ||
     (user?.role === "EXAMINER" && assignmentsQuery.isPending);
-  const queryError =
-    session.error ?? dashboardQuery.error ?? assignmentsQuery.error;
+  // Only a failed first load; a failed background refresh keeps the loaded page.
+  const loadFailed =
+    session.isLoadingError || dashboardQuery.isLoadingError || assignmentsQuery.isLoadingError;
   const historyPageNumber = historyCursors.length + 1;
 
   // Loading state
   if (
     session.isPending ||
-    (!user && !queryError) ||
+    (!user && !loadFailed) ||
     dataLoading ||
     user?.role === "ADMIN"
   ) {
@@ -93,7 +94,7 @@ export default function DashboardPage() {
   }
 
   // Error state
-  if (queryError) {
+  if (loadFailed) {
     return (
       <PageState>
         <h1 className={h3}>Something went wrong</h1>
