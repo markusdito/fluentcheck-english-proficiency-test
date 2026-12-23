@@ -241,9 +241,11 @@ export function QuestionAudioPlayer({
           playCountedRef.current = true;
           onPlayStarted?.();
         }}
-        onPause={() => {
+        onPause={(e) => {
           clearStall();
-          if (renewsNatively) playWantedRef.current = false;
+          // Chrome also pauses a playing element whose source just failed; the
+          // student did not ask for that pause.
+          if (renewsNatively && !e.currentTarget.error) playWantedRef.current = false;
           setPlayingUrl(null);
         }}
         onEnded={() => {

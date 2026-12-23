@@ -115,7 +115,8 @@ export default function SubmissionResultPage({
     );
   }
 
-  if (session.isError || submissionQuery.isError || !submission) {
+  // A failed background refresh keeps the page: the student may be mid-video.
+  if (!submission) {
     return (
       <PageState>
         <h1 className={h3}>Something went wrong</h1>

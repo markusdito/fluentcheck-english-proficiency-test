@@ -41,6 +41,13 @@ const videos = () => document.querySelectorAll("video");
 const video = () => document.querySelector("video")!;
 const audio = () => document.querySelector("audio")!;
 
+/** Chrome fires `pause` right after `error` when a playing element loses its source. */
+function failSource(element: HTMLMediaElement) {
+  Object.defineProperty(element, "error", { configurable: true, value: { code: 2 } });
+  fireEvent.error(element);
+  fireEvent.pause(element);
+}
+
 async function openPart2() {
   fireEvent.click(part(/Part 2/));
   await waitFor(() => expect(videos()).toHaveLength(1));
@@ -111,7 +118,7 @@ describe("RecordingReview", () => {
     fireEvent.play(video());
     fireEvent.timeUpdate(video());
     vi.setSystemTime(Date.now() + 300_000);
-    fireEvent.error(video());
+    failSource(video());
 
     await waitFor(() => expect(video()).toHaveAttribute("src", "https://r2.test/a2/video-2"));
     expect(mocks.fetchAnswerReview).toHaveBeenCalledTimes(2);
@@ -164,7 +171,7 @@ describe("RecordingReview", () => {
     renderReview();
     await openPart2();
     fireEvent.play(audio());
-    fireEvent.error(audio());
+    failSource(audio());
     await waitFor(() => expect(audio()).toHaveAttribute("src", "https://r2.test/a2/audio-2"));
     fireEvent.loadedMetadata(audio());
     expect(play).toHaveBeenCalledTimes(1);

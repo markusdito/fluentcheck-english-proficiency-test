@@ -1,10 +1,10 @@
 import { Suspense, type ReactNode } from "react";
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { describe, expect, it, vi } from "vitest";
 import ResultPage from "./page";
 
-const mocks = vi.hoisted(() => ({ fetchSubmissionDetail: vi.fn() }));
+const mocks = vi.hoisted(() => ({ fetchSubmissionDetail: vi.fn(), fetchAnswerReview: vi.fn() }));
 
 vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
@@ -19,7 +19,7 @@ vi.mock("@/hooks/useSession", () => ({
 vi.mock("@/hooks/useSubmissionStatusPolling", () => ({ useSubmissionStatusPolling: () => undefined }));
 vi.mock("@/lib/dashboard-api", () => ({
   fetchSubmissionDetail: mocks.fetchSubmissionDetail,
-  fetchAnswerReview: vi.fn(),
+  fetchAnswerReview: mocks.fetchAnswerReview,
   paySubmission: vi.fn(),
 }));
 vi.mock("@/components/student/PageShell", () => ({
@@ -39,8 +39,8 @@ const base = {
   answers: [],
 };
 
-async function renderResult(detail: object) {
-  mocks.fetchSubmissionDetail.mockResolvedValue({ ...base, ...detail });
+async function renderResult(detail: object | null) {
+  if (detail) mocks.fetchSubmissionDetail.mockResolvedValue({ ...base, ...detail });
   const params = Promise.resolve({ submissionId: "sub-1" });
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   await act(async () => {
@@ -53,6 +53,7 @@ async function renderResult(detail: object) {
     );
     await params;
   });
+  return client;
 }
 
 describe("Result page flag states", () => {
@@ -90,6 +91,34 @@ describe("Result page flag states", () => {
       expect(document.querySelector("video")).toBeNull();
     },
   );
+
+  it("keeps the page and the open recording when a background refresh fails", async () => {
+    mocks.fetchAnswerReview.mockResolvedValue({
+      id: "a1", questionCategory: "PART_1A", audioUrl: null, tasks: [], cueCard: null, options: null,
+      durationSeconds: 40, videoUrl: "https://r2.test/a1/video",
+    });
+    const client = await renderResult({ status: "SCORING", answers });
+    fireEvent.click(await screen.findByRole("button", { name: /Part 1 · Task 1A/ }));
+    await waitFor(() => expect(document.querySelector("video")).not.toBeNull());
+    const video = document.querySelector("video");
+
+    mocks.fetchSubmissionDetail.mockRejectedValue(new Error("offline"));
+    await act(async () => {
+      await client.refetchQueries({ queryKey: ["submissions", "detail", "sub-1"] });
+      // Query observers notify React in a later task.
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(client.getQueryState(["submissions", "detail", "sub-1"])?.status).toBe("error");
+
+    expect(screen.queryByText("Something went wrong")).not.toBeInTheDocument();
+    expect(document.querySelector("video")).toBe(video);
+  });
+
+  it("shows the error screen when the submission never loaded", async () => {
+    mocks.fetchSubmissionDetail.mockRejectedValue(new Error("offline"));
+    await renderResult(null);
+    expect(await screen.findByText("Failed to load submission details.")).toBeInTheDocument();
+  });
 
   it.each(["IN_PROGRESS", "ABANDONED"])("offers no playback at %s", async (status) => {
     await renderResult({ status, answers });

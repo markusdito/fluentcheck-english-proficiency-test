@@ -92,7 +92,8 @@ function AnswerPanel({ submissionId, answerId }: { submissionId: string; answerI
   const [failedLink, setFailedLink] = useState<number | null>(null);
   const position = useRef(0);
   const playing = useRef(false);
-  const resumeAt = useRef<number | null>(null);
+  // Captured when the link fails: Chrome pauses a playing video right after.
+  const resume = useRef<{ at: number; playing: boolean } | null>(null);
 
   const renewLink = () => void query.refetch({ cancelRefetch: false });
   const tryAgain = (
@@ -125,7 +126,7 @@ function AnswerPanel({ submissionId, answerId }: { submissionId: string; answerI
       setFailedLink(issuedAt);
       return;
     }
-    resumeAt.current = position.current;
+    resume.current = { at: position.current, playing: playing.current };
     renewLink();
   };
 
@@ -175,11 +176,12 @@ function AnswerPanel({ submissionId, answerId }: { submissionId: string; answerI
             position.current = event.currentTarget.currentTime;
           }}
           onLoadedMetadata={(event) => {
-            if (resumeAt.current === null) return;
-            event.currentTarget.currentTime = resumeAt.current;
-            resumeAt.current = null;
+            if (!resume.current) return;
+            const { at, playing: wasPlaying } = resume.current;
+            resume.current = null;
+            event.currentTarget.currentTime = at;
             // A refused play leaves the video paused at the right position.
-            if (playing.current) event.currentTarget.play().catch(() => undefined);
+            if (wasPlaying) event.currentTarget.play().catch(() => undefined);
           }}
           onError={handleVideoError}
         >
