@@ -487,11 +487,14 @@ export async function createPresignedUpload(
     });
   });
 
-  // Generate presigned PUT URL (valid for 1 hour)
+  // Presigned PUT URL (valid for 1 hour). The signed If-None-Match makes it
+  // create-only: R2 answers 412 to a second PUT, so a confirmed take cannot be
+  // replaced while the link is still live. The browser must send the header.
   const putObjectParams: PutObjectCommandInput = {
     Bucket: bucket,
     Key: storageKey,
     ContentType: mimeType,
+    IfNoneMatch: "*",
   };
 
   const command = new PutObjectCommand(putObjectParams);

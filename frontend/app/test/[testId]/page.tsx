@@ -441,7 +441,7 @@ export default function TestPage({ params }: { params: Promise<{ testId: string 
           if (signed) {
             setEntryStatus(entryId, { status: "uploading" });
             dispatchEntryMachine({ entryId, event: { type: "SIGNED" } });
-            await uploadToR2(signed.presignedUrl, take.blob);
+            await uploadToR2(signed.presignedUrl, take.blob, { writeOnce: true });
 
             // Server verification phase.
             setEntryStatus(entryId, { status: "verifying" });

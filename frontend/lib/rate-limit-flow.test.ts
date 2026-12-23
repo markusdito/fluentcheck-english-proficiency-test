@@ -65,7 +65,7 @@ describe("frontend rate-limit flow contract", () => {
       "entry-1",
       recording.type,
     );
-    await uploadToR2(presigned.presignedUrl, recording);
+    await uploadToR2(presigned.presignedUrl, recording, { writeOnce: true });
 
     expectJsonRequest(0, "/uploads/presigned-url", {
       submissionId: "submission-1",
@@ -77,7 +77,7 @@ describe("frontend rate-limit flow contract", () => {
       expect.objectContaining({
         method: "PUT",
         body: recording,
-        headers: { "Content-Type": "video/webm" },
+        headers: { "Content-Type": "video/webm", "If-None-Match": "*" },
       }),
     ]);
   });
@@ -172,7 +172,7 @@ describe("frontend rate-limit flow contract", () => {
         entry.id,
         "video/webm",
       );
-      await uploadToR2(presigned.presignedUrl, recording);
+      await uploadToR2(presigned.presignedUrl, recording, { writeOnce: true });
       await confirmUpload(initialized.submissionId, entry.id, {
         sizeBytes: recording.size,
         durationSeconds: 12,
@@ -205,7 +205,7 @@ describe("frontend rate-limit flow contract", () => {
       expect.objectContaining({
         method: "PUT",
         body: recording,
-        headers: { "Content-Type": "video/webm" },
+        headers: { "Content-Type": "video/webm", "If-None-Match": "*" },
       }),
     ]);
     expect(fetchMock.mock.calls[5][0]).toBe("/backend-api/uploads/confirm");

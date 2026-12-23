@@ -245,6 +245,19 @@ test("answer presigning validates video type and binds the Answer to the student
   );
 });
 
+test("answer upload links sign If-None-Match so storage refuses to overwrite a stored take", async () => {
+  const fixture = await createFixture();
+  const signed = await presign(fixture);
+
+  // A signed header must be sent with its signed value, so the student cannot
+  // drop the create-only condition and replace a confirmed recording.
+  const url = new URL(signed.body.data!.presignedUrl);
+  assert.ok(
+    url.searchParams.get("X-Amz-SignedHeaders")!.split(";").includes("if-none-match"),
+    `signed headers: ${url.searchParams.get("X-Amz-SignedHeaders")}`,
+  );
+});
+
 test("confirmation rejects unproven objects and records server-observed metadata", async () => {
   const cases: Array<{ name: string; object?: FakeR2Object }> = [
     { name: "missing" },
