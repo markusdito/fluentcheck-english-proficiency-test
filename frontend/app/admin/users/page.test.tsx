@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import AdminUsersPage from "@/app/admin/users/page";
 import { ApiError } from "@/lib/api";
-import { failBackgroundRefetch } from "@/test/failed-refetch";
+import { failBackgroundRefetch } from "@/lib/testing/failed-refetch";
 
 const mocks = vi.hoisted(() => ({
   fetchAdminUsers: vi.fn(),

@@ -5,7 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { toast } from "sonner";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import AdminSubmissionDetailPage from "@/app/admin/submissions/[submissionId]/page";
-import { failBackgroundRefetch } from "@/test/failed-refetch";
+import { failBackgroundRefetch } from "@/lib/testing/failed-refetch";
 import type { AdminExaminer, AdminSubmissionAssignment, AdminSubmissionDetail } from "@/types/admin";
 
 const mocks = vi.hoisted(() => ({

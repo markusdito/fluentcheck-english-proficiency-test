@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import DashboardPage from "@/app/dashboard/page";
-import { failBackgroundRefetch } from "@/test/failed-refetch";
+import { failBackgroundRefetch } from "@/lib/testing/failed-refetch";
 
 const mocks = vi.hoisted(() => ({
   user: null as null | {

@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import AdminOverviewPage from "@/app/admin/page";
-import { failBackgroundRefetch } from "@/test/failed-refetch";
+import { failBackgroundRefetch } from "@/lib/testing/failed-refetch";
 import type { AdminExaminer, AdminQueues } from "@/types/admin";
 
 const mocks = vi.hoisted(() => ({

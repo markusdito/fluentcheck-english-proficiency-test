@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import AssignmentReviewPage from "./page";
 import { ApiError } from "@/lib/api";
 import { queryKeys } from "@/lib/query-keys";
-import { failBackgroundRefetch } from "@/test/failed-refetch";
+import { failBackgroundRefetch } from "@/lib/testing/failed-refetch";
 import type { AssignmentDetail } from "@/types/examiner";
 
 const mocks = vi.hoisted(() => ({ fetchExaminerAssignmentDetail: vi.fn(), get: vi.fn() }));

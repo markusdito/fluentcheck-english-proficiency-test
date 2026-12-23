@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import AdminQuestionsPage from "@/app/admin/questions/page";
 import { ApiError } from "@/lib/api";
-import { failBackgroundRefetch } from "@/test/failed-refetch";
+import { failBackgroundRefetch } from "@/lib/testing/failed-refetch";
 
 const mocks = vi.hoisted(() => ({
   fetchAdminQuestions: vi.fn(),

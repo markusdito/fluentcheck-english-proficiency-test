@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import AdminLayout from "./layout";
 import { queryKeys } from "@/lib/query-keys";
-import { failBackgroundRefetch } from "@/test/failed-refetch";
+import { failBackgroundRefetch } from "@/lib/testing/failed-refetch";
 
 const mocks = vi.hoisted(() => ({ get: vi.fn(), router: { push: vi.fn(), replace: vi.fn() } }));
 

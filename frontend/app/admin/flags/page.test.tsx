@@ -2,7 +2,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { describe, expect, it, vi } from "vitest";
 import AdminFlagsPage from "@/app/admin/flags/page";
-import { failBackgroundRefetch } from "@/test/failed-refetch";
+import { failBackgroundRefetch } from "@/lib/testing/failed-refetch";
 import type { AdminFlagAnswer, AdminOpenFlag } from "@/types/admin";
 
 const mocks = vi.hoisted(() => ({ fetchOpenFlags: vi.fn() }));
