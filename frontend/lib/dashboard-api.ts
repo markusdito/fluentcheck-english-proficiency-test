@@ -3,7 +3,7 @@ import type {
   RubricBreakdown,
   ScoringSystem,
 } from "@/types/scoring";
-import type { TestSetRef } from "@/types/test";
+import type { CueCard, DeliveredOption, TestSetRef } from "@/types/test";
 
 export const DASHBOARD_PAGE_SIZE = 10;
 
@@ -50,6 +50,19 @@ export interface AnswerDetail {
   score: number | null;
   rubric: RubricBreakdown | null;
   comments: string[];
+}
+
+/** One of the student's own Answers with the question as it was delivered. */
+export interface AnswerReview {
+  id: string;
+  questionCategory: string;
+  audioUrl: string | null;
+  tasks: string[];
+  cueCard: CueCard | null;
+  options: DeliveredOption[] | null;
+  durationSeconds: number | null;
+  /** Signed for 300 s and audited on every fetch; null when nothing was uploaded. */
+  videoUrl: string | null;
 }
 
 export interface SubmissionDetail {
@@ -103,7 +116,8 @@ export async function fetchDashboardStats(
 }
 
 /**
- * Fetch a single submission with answers and presigned video URLs.
+ * Fetch a single submission with its answers. Video URLs come from
+ * `fetchAnswerReview`, one answer at a time.
  * GET /api/submissions/:id
  */
 export async function fetchSubmissionDetail(
@@ -112,6 +126,22 @@ export async function fetchSubmissionDetail(
 ): Promise<SubmissionDetail> {
   const res = await api.get<SubmissionDetailResponse>(
     `/submissions/${submissionId}`,
+    { signal },
+  );
+  return res.data;
+}
+
+/**
+ * Fetch one answer's question and a fresh video URL.
+ * GET /api/submissions/:id/answers/:answerId/review
+ */
+export async function fetchAnswerReview(
+  submissionId: string,
+  answerId: string,
+  signal?: AbortSignal,
+): Promise<AnswerReview> {
+  const res = await api.get<{ status: string; data: AnswerReview }>(
+    `/submissions/${submissionId}/answers/${answerId}/review`,
     { signal },
   );
   return res.data;

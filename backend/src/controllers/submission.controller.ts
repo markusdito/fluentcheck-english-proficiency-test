@@ -19,6 +19,7 @@ import {
   initializeManifestSubmission,
   resumeManifestSubmission,
 } from "../service/manifestSubmissionInitialization.service.js";
+import { AnswerReviewNotFoundError, getAnswerReview } from "../service/answerReview.service.js";
 import { createStudentPromptAudioViewUrl } from "../service/upload.service.js";
 import { getRequestId } from "../middleware/request-id.middleware.js";
 import { buildPracticeDelivery } from "../service/test-question-delivery.service.js";
@@ -299,6 +300,27 @@ export async function getSubmissionById(req: Request, res: Response) {
         ? 404
         : 500;
     res.status(status).json({ error: message });
+  }
+}
+
+/**
+ * GET /api/submissions/:id/answers/:answerId/review
+ * One recorded Answer with its question, for the student who recorded it.
+ */
+export async function getAnswerReviewById(req: Request, res: Response) {
+  try {
+    const data = await getAnswerReview(
+      req.params.id as string,
+      req.params.answerId as string,
+      req.user!,
+    );
+    res.status(200).json({ status: "success", data });
+  } catch (error) {
+    if (error instanceof AnswerReviewNotFoundError) {
+      res.status(404).json({ error: error.message });
+      return;
+    }
+    res.status(500).json({ error: "Failed to load recording" });
   }
 }
 

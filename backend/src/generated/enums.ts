@@ -190,7 +190,8 @@ export type PromptMediaCleanupObjectStatus = (typeof PromptMediaCleanupObjectSta
 export const AnswerMediaViewContext = {
   EXAMINER_ASSIGNMENT: 'EXAMINER_ASSIGNMENT',
   ADMIN_SUBMISSION: 'ADMIN_SUBMISSION',
-  ADMIN_FLAG_REVIEW: 'ADMIN_FLAG_REVIEW'
+  ADMIN_FLAG_REVIEW: 'ADMIN_FLAG_REVIEW',
+  STUDENT_REVIEW: 'STUDENT_REVIEW'
 } as const
 
 export type AnswerMediaViewContext = (typeof AnswerMediaViewContext)[keyof typeof AnswerMediaViewContext]

@@ -7,6 +7,8 @@ export const queryKeys = {
     ["assignments", "examiner", assignmentId] as const,
   submissionDetail: (submissionId: string) =>
     ["submissions", "detail", submissionId] as const,
+  answerReview: (submissionId: string, answerId: string) =>
+    ["submissions", "answer-review", submissionId, answerId] as const,
   submissionStatus: (submissionId: string) =>
     ["submissions", "status", submissionId] as const,
   adminStats: ["admin", "stats"] as const,

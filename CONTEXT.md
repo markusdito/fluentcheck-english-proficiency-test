@@ -105,7 +105,7 @@ An Answer whose immutable media-object identity and required properties FluentCh
 _Avoid_: Uploaded answer, client-confirmed answer
 
 **Answer video view**:
-The issuance of one signed, time-limited Answer video URL to an assigned Examiner or an Admin, recorded as an immutable audit event. The student never receives one after the Assessment.
+The issuance of one signed, time-limited Answer video URL to the student who recorded it, an assigned Examiner or an Admin, recorded as an immutable audit event.
 _Avoid_: Video download, playback log
 
 **Retired question**:

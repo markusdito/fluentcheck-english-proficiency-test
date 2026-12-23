@@ -193,6 +193,10 @@ export function QuestionAudioPlayer({
     );
   };
 
+  // Native controls start and stop playback without `playAudio`, so a renewed
+  // prompt learns from the element itself whether it should keep playing.
+  const renewsNatively = !autoPlay && Boolean(refreshAudioUrl);
+
   const clearStall = () => clearTimeout(stallTimerRef.current);
   const watchStall = () => {
     clearStall();
@@ -232,12 +236,16 @@ export function QuestionAudioPlayer({
         }}
         onPlay={() => {
           setPlayingUrl(audioUrl);
+          if (renewsNatively) playWantedRef.current = true;
           if (playCountedRef.current) return;
           playCountedRef.current = true;
           onPlayStarted?.();
         }}
-        onPause={() => {
+        onPause={(e) => {
           clearStall();
+          // Chrome also pauses a playing element whose source just failed; the
+          // student did not ask for that pause.
+          if (renewsNatively && !e.currentTarget.error) playWantedRef.current = false;
           setPlayingUrl(null);
         }}
         onEnded={() => {

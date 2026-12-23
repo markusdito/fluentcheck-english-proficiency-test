@@ -1,6 +1,6 @@
 import { ASSESSMENT_SLOTS, CURRENT_MANIFEST_VERSION, isSupportedManifestVersion } from "./assessmentSlots.js";
 import { prisma } from "../config/db.js";
-import { Prisma } from "../generated/client.js";
+import { Prisma, type SubmissionStatus } from "../generated/client.js";
 import { assignAfterRouting, hasUnredeemedRetakeCredit, readVoidDetails, routeRecordedSubmission } from "./submissionFlag.service.js";
 import { getAppSettings } from "./settings.service.js";
 import {
@@ -22,8 +22,9 @@ import {
   type ScoringSystemValue,
 } from "../utils/scoring.js";
 
-// Statuses past recording: a repeated completion request is a no-op.
-const COMPLETED_STATUSES: readonly string[] = [
+// Statuses past recording: a repeated completion request is a no-op, and the
+// student may review their own Answers.
+export const COMPLETED_STATUSES: readonly SubmissionStatus[] = [
   "AWAITING_PAYMENT", "PAID", "SCORING", "SCORED", "CERTIFIED", "FLAG_REVIEW", "VOIDED",
 ];
 
@@ -34,7 +35,7 @@ export interface ScaleAwareScore {
 
 export const DEFAULT_DASHBOARD_PAGE_SIZE = 10;
 export const MAX_DASHBOARD_PAGE_SIZE = 50;
-const UUID_PATTERN =
+export const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu;
 const DASHBOARD_CURSOR_TIMESTAMP_PATTERN =
   /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{6}Z$/u;
@@ -272,7 +273,7 @@ export interface AnswerDetail {
   durationSeconds: number | null;
   technicalFailure: boolean;
   technicalFailureReason: string | null;
-  /** Always null: the student never views Answer videos after the test (PRD FR-4.4). */
+  /** Always null: only `getAnswerReview` issues the student a video URL (PRD FR-4.4). */
   videoUrl: null;
   score: number | null;
   rubric: RubricBreakdown | null;
@@ -480,6 +481,7 @@ export async function getSubmissionDetail(
             select: {
               id: true,
               category: true,
+              deliveryPosition: true,
               preparationSeconds: true,
               recordingSeconds: true,
               promptMediaStorageKey: true,
@@ -549,6 +551,14 @@ export async function getSubmissionDetail(
   }
   if (!submission.manifest) assertLegacySubmissionEvidence(submission.manifest);
 
+  // Slot order; Submissions without a manifest keep recording order (stable sort).
+  const positions = new Map(
+    submission.manifest?.entries.map((entry) => [entry.id, entry.deliveryPosition]),
+  );
+  const position = (answer: { manifestEntryId: string | null }) =>
+    positions.get(answer.manifestEntryId ?? "") ?? 0;
+  submission.answers.sort((left, right) => position(left) - position(right));
+
   const answers: AnswerDetail[] = await Promise.all(
     submission.answers.map(async (answer) => {
       const manifestEntry = submission.manifest?.entries.find(
@@ -601,7 +611,7 @@ export async function getSubmissionDetail(
         durationSeconds: answer.durationSeconds,
         technicalFailure: answer.technicalFailure,
         technicalFailureReason: answer.technicalFailureReason,
-        // PRD FR-4.4: the student never views Answer videos after the test.
+        // PRD FR-4.4: only `getAnswerReview` issues the student a video URL.
         videoUrl: null,
         score: scoreSummary.score,
         rubric: scoreSummary.rubric,

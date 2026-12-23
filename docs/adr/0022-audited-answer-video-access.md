@@ -1,6 +1,6 @@
 # Audited Answer video access
 
-Status: Accepted.
+Status: Accepted. The student access rule is superseded by ADR-0023.
 
 PRD FR-4.4 and issue #178: Answer videos are viewable only by the two assigned Examiners and Admins, the student cannot view them after the test, and every view is audited.
 
