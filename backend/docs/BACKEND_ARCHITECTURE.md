@@ -75,13 +75,15 @@ retain the older submission/question relationship. A Verified answer is
 server-observed R2 evidence bound to its manifest entry; a client declaration
 alone is not sufficient.
 
-Answer videos are viewable only by the Submission's two assigned Examiners
-(through their own assignment) and Admins; the student never receives an
-Answer video URL after the test (PRD FR-4.4). Every signed Answer video URL is
+Answer videos are viewable only by the student who recorded them, the
+Submission's two assigned Examiners (through their own assignment) and Admins
+(PRD FR-4.4). The student gets a URL for one Answer at a time, through the
+review route, once recording is finished. Every signed Answer video URL is
 issued through `issueAnswerVideoUrl` (backend/src/service/upload.service.ts),
 expires after 300 seconds, and writes one immutable `AnswerMediaViewEvent`
 (answer, Submission, viewer and role, context `EXAMINER_ASSIGNMENT`,
-`ADMIN_SUBMISSION` or `ADMIN_FLAG_REVIEW`, assignment or flag, storage key).
+`ADMIN_SUBMISSION`, `ADMIN_FLAG_REVIEW` or `STUDENT_REVIEW`, assignment or
+flag, storage key).
 A database trigger rejects UPDATE and DELETE; only `ON DELETE SET NULL` from
 an Answer purge or viewer removal may touch a row. See ADR-0022.
 
@@ -267,7 +269,10 @@ calculated from the current page.
 | POST | /api/submissions/:id/flags | Authenticated owner | Records a `TECHNICAL_FAILURE` or `CAMERA_DROP` flag while the Submission is `IN_PROGRESS`; completion then routes it to `FLAG_REVIEW` before payment. |
 
 <!-- route: GET /api/submissions/:id | source=backend/src/routes/submission.routes.ts -->
-| GET | /api/submissions/:id | Authenticated owner | Returns manifest-backed detail and prompt audio URLs; Answer `videoUrl` is always null (PRD FR-4.4). |
+| GET | /api/submissions/:id | Authenticated owner | Returns manifest-backed detail, Answers in slot order, and prompt audio URLs; Answer `videoUrl` is always null (PRD FR-4.4). |
+
+<!-- route: GET /api/submissions/:id/answers/:answerId/review | source=backend/src/routes/submission.routes.ts -->
+| GET | /api/submissions/:id/answers/:answerId/review | Authenticated owner | Returns one Answer's delivered question, prompt audio URL and an audited `videoUrl` (null when the recording is not uploaded). Only once recording is finished; `IN_PROGRESS`, `ABANDONED`, non-`RETAINED` and unowned Submissions all return the same 404. |
 
 <!-- route: POST /api/submissions/:id/complete | source=backend/src/routes/submission.routes.ts -->
 | POST | /api/submissions/:id/complete | Authenticated owner, completion rate limits | Validates exactly one verified Answer per manifest entry and closes recording. |

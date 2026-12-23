@@ -11,6 +11,7 @@ import {
   finishSubmission,
   getDashboard,
   getSubmissionById,
+  getAnswerReviewById,
   getSubmissionStatusById,
   abandonSubmissionById,
   heartbeatSubmissionById,
@@ -65,7 +66,10 @@ export function createSubmissionRouter(runtime?: RateLimitRuntime) {
   router.post("/:id/heartbeat", verifyToken, studentOnly, heartbeatSubmissionById);
   router.post("/:id/flags", verifyToken, studentOnly, raiseSubmissionDeviceFlag);
 
-  // Get a single submission with answers and video URLs (requires authentication)
+  // Review one recorded Answer: its question and an audited video URL (owner only)
+  router.get("/:id/answers/:answerId/review", verifyToken, getAnswerReviewById);
+
+  // Get a single submission with its answers (requires authentication)
   router.get("/:id", verifyToken, getSubmissionById);
 
   // Mark a submission as complete after all answers uploaded (requires a STUDENT)

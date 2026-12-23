@@ -141,6 +141,7 @@ enum AnswerMediaViewContext {
   EXAMINER_ASSIGNMENT
   ADMIN_SUBMISSION
   ADMIN_FLAG_REVIEW
+  STUDENT_REVIEW // the owner reviewing their own finished Submission
 }
 
 enum RetentionAuditAction {
