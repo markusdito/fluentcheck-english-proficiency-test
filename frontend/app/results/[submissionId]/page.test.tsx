@@ -19,6 +19,7 @@ vi.mock("@/hooks/useSession", () => ({
 vi.mock("@/hooks/useSubmissionStatusPolling", () => ({ useSubmissionStatusPolling: () => undefined }));
 vi.mock("@/lib/dashboard-api", () => ({
   fetchSubmissionDetail: mocks.fetchSubmissionDetail,
+  fetchAnswerReview: vi.fn(),
   paySubmission: vi.fn(),
 }));
 vi.mock("@/components/student/PageShell", () => ({
@@ -76,16 +77,23 @@ describe("Result page flag states", () => {
     expect(screen.queryByRole("button", { name: /pay/i })).not.toBeInTheDocument();
   });
 
-  it("lists recorded Answers without any video playback", async () => {
-    await renderResult({
-      status: "SCORING",
-      answers: [
-        { id: "a1", questionId: "q1", questionCategory: "PART_1A", audioUrl: null, durationSeconds: 40, score: null, rubric: null, comments: [] },
-      ],
-    });
-    expect(await screen.findByRole("heading", { name: "Your recordings" })).toBeInTheDocument();
-    expect(screen.getAllByText(/Part 1 · Task 1A/).length).toBeGreaterThan(0);
-    expect(document.querySelector("video")).toBeNull();
-    expect(screen.queryByRole("button", { name: /load recording/i })).not.toBeInTheDocument();
+  const answers = [
+    { id: "a1", questionId: "q1", questionCategory: "PART_1A", audioUrl: null, durationSeconds: 40, score: null, rubric: null, comments: [] },
+  ];
+
+  it.each(["AWAITING_PAYMENT", "PAID", "SCORING", "FLAG_REVIEW", "SCORED", "CERTIFIED", "VOIDED"])(
+    "lets the student open a recording at %s",
+    async (status) => {
+      await renderResult({ status, answers });
+      expect(await screen.findByRole("heading", { name: "Your recordings" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /Part 1 · Task 1A/ })).toBeInTheDocument();
+      expect(document.querySelector("video")).toBeNull();
+    },
+  );
+
+  it.each(["IN_PROGRESS", "ABANDONED"])("offers no playback at %s", async (status) => {
+    await renderResult({ status, answers });
+    expect(await screen.findByText(/Part 1 · Task 1A/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Part 1 · Task 1A/ })).not.toBeInTheDocument();
   });
 });

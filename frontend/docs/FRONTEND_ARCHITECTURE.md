@@ -85,7 +85,7 @@ scripts/check-architecture-docs.mjs.
 <!-- page: /results/[submissionId] | source=frontend/app/results/[submissionId]/page.tsx -->
 | Route | Current behavior |
 | --- | --- |
-| /results/[submissionId] | Submission result and score presentation for the selected Submission. Lists recorded Answers by slot without video playback: the student never views Answer videos after the test. |
+| /results/[submissionId] | Submission result and score presentation for the selected Submission. Once recording is finished, RecordingReview lists the recorded Answers by slot and plays one at a time beside its delivered question. Opening a part requests one audited video URL; an expired URL is renewed in place. An abandoned Submission lists its parts without playback. |
 
 <!-- page: /admin | source=frontend/app/admin/page.tsx -->
 | Route | Current behavior |
@@ -302,9 +302,9 @@ cue card and the four Part 3 options (text with icon, with the instruction to
 choose ONE). RecordingTimer and
 WebcamPreview support the active recording state. QuestionAudioPlayer presents
 prompt audio. VideoPlayer and LazyAnswerMedia present stored answer media in
-examiner/admin views only. Answer video URLs are signed, time-limited and
-audited by the backend on every issuance; the student result page never
-receives one.
+examiner/admin views only; RecordingReview presents the student's own on the
+result page. Answer video URLs are signed, time-limited and audited by the
+backend on every issuance.
 
 ### Examiner and results
 
@@ -390,7 +390,7 @@ Focused tests that protect the current frontend contracts include:
 | Upload transitions | frontend/lib/recording-upload-state.test.ts, frontend/lib/rate-limit-flow.test.ts, frontend/app/test/[testId]/page.test.tsx |
 | Media readiness and coordinator ownership | frontend/hooks/useMediaDevices.test.tsx, frontend/components/hardware/CameraMicPermissionModal.test.tsx, frontend/app/test/[testId]/page.test.tsx |
 | Media and examiner presentation | frontend/components/media/LazyAnswerMedia.test.tsx, frontend/components/examiner/VideoReviewer.test.tsx (prompt snapshot, integrity concern, paused scoring) |
-| Answer video access | frontend/app/admin/flags/page.test.tsx, frontend/app/results/[submissionId]/page.test.tsx |
+| Answer video access | frontend/app/admin/flags/page.test.tsx, frontend/app/results/[submissionId]/page.test.tsx, frontend/components/results/RecordingReview.test.tsx |
 | Auth controls | frontend/components/auth/AuthForms.test.tsx, frontend/components/auth/GoogleAuthButton.test.tsx |
 | Dashboard/admin routes | frontend/app/dashboard/page.test.tsx, frontend/lib/dashboard-api.test.ts, frontend/app/admin/questions/page.test.tsx, frontend/app/admin/submissions/[submissionId]/page.test.tsx |
 
