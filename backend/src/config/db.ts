@@ -1,11 +1,18 @@
 import { PrismaClient } from "../generated/client.js";
 import type { Prisma } from "../generated/client.js";
 import { PrismaPg } from "@prisma/adapter-pg";
-import { Pool } from "pg";
+import { once } from "node:events";
+import { Pool, type PoolClient } from "pg";
 
 const pool = new Pool({
     connectionString: process.env.DATABASE_URL,
 });
+
+// pool.end() resolves once it has asked its connections to close, not once they
+// have closed, so track the open ones here for disconnectDB to wait on.
+const openClients = new Set<PoolClient>();
+pool.on("connect", (client) => openClients.add(client));
+pool.on("remove", (client) => openClients.delete(client));
 
 const adapter = new PrismaPg(pool);
 
@@ -33,9 +40,20 @@ const connectDB = async () => {
     }
 }
 
+const CLOSE_TIMEOUT_MS = 5_000;
+
 const disconnectDB = async () => {
     await prisma.$disconnect()
     await pool.end()
+
+    // Bounded so an unresponsive database cannot hold up shutdown.
+    const signal = AbortSignal.timeout(CLOSE_TIMEOUT_MS);
+    try {
+        while (openClients.size > 0) await once(pool, "remove", { signal });
+    } catch (error) {
+        if (!signal.aborted) throw error;
+        console.warn(`${openClients.size} database connection(s) still open after ${CLOSE_TIMEOUT_MS} ms`);
+    }
 }
 
 export {prisma, connectDB, disconnectDB}
