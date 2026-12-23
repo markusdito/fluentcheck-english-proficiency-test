@@ -1,6 +1,6 @@
 # Students review their own recordings
 
-Linear: SPE-1. Status: awaiting approval.
+Linear: SPE-1. Status: approved 2026-12-23.
 
 ## Why
 
