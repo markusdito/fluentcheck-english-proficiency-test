@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { describe, expect, it, vi } from "vitest";
 import AdminFlagsPage from "@/app/admin/flags/page";
+import { failBackgroundRefetch } from "@/test/failed-refetch";
 import type { AdminFlagAnswer, AdminOpenFlag } from "@/types/admin";
 
 const mocks = vi.hoisted(() => ({ fetchOpenFlags: vi.fn() }));
@@ -69,5 +70,27 @@ describe("Admin flags page", () => {
     expect(document.querySelectorAll("video")).toHaveLength(0);
     fireEvent.click(within(items[4]).getByRole("button", { name: /load recording/i }));
     expect(document.querySelector("video")).toHaveAttribute("src", answers[4].videoUrl);
+  });
+
+  it("keeps an unsaved decision note when a background refresh fails", async () => {
+    mocks.fetchOpenFlags.mockResolvedValue([flag]);
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(<QueryClientProvider client={client}><AdminFlagsPage /></QueryClientProvider>);
+    fireEvent.change(await screen.findByLabelText(/Decision note/), { target: { value: "Notes visible" } });
+
+    mocks.fetchOpenFlags.mockRejectedValue(new Error("offline"));
+    await failBackgroundRefetch(client, ["admin", "flags"]);
+
+    expect(screen.getByLabelText(/Decision note/)).toHaveValue("Notes visible");
+  });
+
+  it("shows the error state when the flags never loaded", async () => {
+    mocks.fetchOpenFlags.mockRejectedValue(new Error("offline"));
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <AdminFlagsPage />
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByText("Failed to load flags.")).toBeInTheDocument();
   });
 });

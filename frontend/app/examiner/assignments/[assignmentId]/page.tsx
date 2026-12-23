@@ -11,6 +11,7 @@ import {
   raiseIntegrityConcern,
   saveExaminerScore,
 } from "@/lib/examiner-api";
+import { ApiError } from "@/lib/api";
 import { useSession } from "@/hooks/useSession";
 import { queryKeys } from "@/lib/query-keys";
 import { refreshExaminerWorkAfterOwnershipConflict } from "@/lib/examiner-ownership";
@@ -108,7 +109,12 @@ export default function AssignmentReviewPage({ params }: { params: Promise<{ ass
     );
   }
 
-  if (session.isError || assignmentQuery.isError || !assignment || !user) {
+  // A failed background refresh keeps the page and the unsaved score. A 403 or
+  // 404 is an answer, not a failure: the assignment is no longer this Examiner's.
+  const assignmentLost =
+    assignmentQuery.error instanceof ApiError && [403, 404].includes(assignmentQuery.error.statusCode);
+
+  if (!user || !assignment || assignmentLost) {
     return (
       <PageState>
         <h1 className={h3}>Submission unavailable</h1>

@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import DashboardPage from "@/app/dashboard/page";
+import { failBackgroundRefetch } from "@/test/failed-refetch";
 
 const mocks = vi.hoisted(() => ({
   user: null as null | {
@@ -12,6 +13,7 @@ const mocks = vi.hoisted(() => ({
     role: "STUDENT" | "EXAMINER" | "ADMIN";
     createdAt: string;
   },
+  sessionError: null as Error | null,
   replace: vi.fn(),
   fetchDashboardStats: vi.fn(),
   fetchExaminerAssignments: vi.fn(),
@@ -25,9 +27,10 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/hooks/useSession", () => ({
   useSession: () => ({
     data: mocks.user,
-    error: null,
+    error: mocks.sessionError,
     isPending: false,
-    isError: false,
+    isError: mocks.sessionError !== null,
+    isLoadingError: mocks.sessionError !== null && mocks.user === null,
   }),
 }));
 
@@ -53,7 +56,7 @@ vi.mock("@/components/hardware/CameraMicPermissionModal", () => ({
   },
 }));
 vi.mock("@/components/examiner/ExaminerDashboard", () => ({
-  ExaminerDashboard: () => null,
+  ExaminerDashboard: () => <div>examiner dashboard</div>,
 }));
 vi.mock("@/components/results/ScaleAwareScoreDisplay", () => ({
   ScaleAwareScoreDisplay: () => null,
@@ -63,11 +66,12 @@ function renderDashboard() {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
-  return render(
+  const ui = (
     <QueryClientProvider client={client}>
       <DashboardPage />
-    </QueryClientProvider>,
+    </QueryClientProvider>
   );
+  return { ...render(ui), client, ui };
 }
 
 const baseUser = {
@@ -79,6 +83,7 @@ const baseUser = {
 
 describe("Dashboard request gating", () => {
   beforeEach(() => {
+    mocks.sessionError = null;
     mocks.replace.mockReset();
     mocks.fetchDashboardStats.mockReset().mockResolvedValue({
       totalTests: 0,
@@ -250,5 +255,45 @@ describe("Dashboard request gating", () => {
     await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/admin"));
     expect(mocks.fetchDashboardStats).not.toHaveBeenCalled();
     expect(mocks.fetchExaminerAssignments).not.toHaveBeenCalled();
+  });
+
+  it("keeps the student dashboard when a background refresh fails", async () => {
+    mocks.user = { ...baseUser, role: "STUDENT" };
+    const { client, rerender, ui } = renderDashboard();
+    await screen.findByRole("tab", { name: "Results" });
+
+    mocks.fetchDashboardStats.mockRejectedValue(new Error("offline"));
+    await failBackgroundRefetch(client, ["dashboard"]);
+    mocks.sessionError = new Error("offline");
+    rerender(<div key="session-refresh">{ui}</div>);
+
+    expect(await screen.findByRole("tab", { name: "Results" })).toBeInTheDocument();
+    expect(screen.queryByText("Something went wrong")).not.toBeInTheDocument();
+  });
+
+  it("keeps the examiner dashboard when a background refresh fails", async () => {
+    mocks.user = { ...baseUser, role: "EXAMINER" };
+    const { client } = renderDashboard();
+    await screen.findByText("examiner dashboard");
+
+    mocks.fetchExaminerAssignments.mockRejectedValue(new Error("offline"));
+    await failBackgroundRefetch(client, ["assignments", "examiner"]);
+
+    expect(screen.getByText("examiner dashboard")).toBeInTheDocument();
+  });
+
+  it.each(["STUDENT", "EXAMINER"] as const)("shows the error screen when the first load fails for %s", async (role) => {
+    mocks.user = { ...baseUser, role };
+    mocks.fetchDashboardStats.mockReset().mockRejectedValue(new Error("offline"));
+    mocks.fetchExaminerAssignments.mockReset().mockRejectedValue(new Error("offline"));
+    renderDashboard();
+    expect(await screen.findByText("Something went wrong")).toBeInTheDocument();
+  });
+
+  it("shows the error screen when the session never loaded", async () => {
+    mocks.user = null;
+    mocks.sessionError = new Error("offline");
+    renderDashboard();
+    expect(await screen.findByText("Something went wrong")).toBeInTheDocument();
   });
 });

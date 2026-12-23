@@ -838,7 +838,7 @@ export default function AdminQuestionsPage() {
     );
   }
 
-  if (questionsQuery.isError) {
+  if (questionsQuery.isLoadingError) {
     return (
       <div className={`${card} text-center`}>
         <p className="text-[15px] text-sn-muted">

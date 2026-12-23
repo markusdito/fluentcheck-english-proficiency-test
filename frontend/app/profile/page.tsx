@@ -77,7 +77,7 @@ export default function ProfilePage() {
     );
   }
 
-  if (session.isError || !user) {
+  if (!user) {
     return (
       <PageState>
         <h1 className={h3}>Something went wrong</h1>

@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { toast } from "sonner";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import AdminSubmissionDetailPage from "@/app/admin/submissions/[submissionId]/page";
+import { failBackgroundRefetch } from "@/test/failed-refetch";
 import type { AdminExaminer, AdminSubmissionAssignment, AdminSubmissionDetail } from "@/types/admin";
 
 const mocks = vi.hoisted(() => ({
@@ -35,6 +36,7 @@ async function renderPage() {
     );
     await params;
   });
+  return client;
 }
 
 function submissionDetail(overrides: Partial<AdminSubmissionDetail> = {}): AdminSubmissionDetail {
@@ -258,5 +260,27 @@ describe("AdminSubmissionDetailPage reassignment", () => {
     expect(
       screen.getByText(/Waived by Admin Ada on .+: Scholarship approved/),
     ).toBeInTheDocument();
+  });
+
+  it("keeps an unsaved reassignment when a background refresh fails", async () => {
+    const user = userEvent.setup();
+    const client = await renderPage();
+    await user.click(await screen.findByRole("button", { name: "Reassign" }));
+    await user.selectOptions(await screen.findByLabelText("New examiner"), "examiner-three");
+    await user.type(screen.getByLabelText(/Reason \(kept/), "Workload");
+
+    mocks.fetchAdminSubmissionDetail.mockRejectedValue(new Error("offline"));
+    mocks.fetchAdminExaminers.mockRejectedValue(new Error("offline"));
+    await failBackgroundRefetch(client, ["admin"]);
+
+    expect(screen.queryByText("Unable to open submission")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("New examiner")).toHaveValue("examiner-three");
+    expect(screen.getByLabelText(/Reason \(kept/)).toHaveValue("Workload");
+  });
+
+  it("shows the error screen when the submission never loaded", async () => {
+    mocks.fetchAdminSubmissionDetail.mockReset().mockRejectedValue(new Error("offline"));
+    await renderPage();
+    expect(await screen.findByText("Unable to open submission")).toBeInTheDocument();
   });
 });

@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import AdminOverviewPage from "@/app/admin/page";
+import { failBackgroundRefetch } from "@/test/failed-refetch";
 import type { AdminExaminer, AdminQueues } from "@/types/admin";
 
 const mocks = vi.hoisted(() => ({
@@ -44,11 +45,12 @@ function renderPage() {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
-  return render(
+  render(
     <QueryClientProvider client={queryClient}>
       <AdminOverviewPage />
     </QueryClientProvider>,
   );
+  return queryClient;
 }
 
 const emptyQueues: AdminQueues = {
@@ -214,5 +216,43 @@ describe("admin review queues and examiner workload", () => {
     const idleRow = within(workload).getByRole("row", { name: /examiner\.idle/ });
     expect(within(idleRow).getByText("0")).toBeInTheDocument();
     expect(mocks.fetchAdminExaminers).toHaveBeenCalled();
+  });
+
+  it("keeps every loaded section when a background refresh fails", async () => {
+    const client = renderPage();
+    await screen.findByRole("table", { name: "Open flags" });
+    await screen.findByRole("table", { name: "Examiner workload" });
+    await screen.findByTestId("assignment-list");
+
+    for (const request of [
+      mocks.fetchAdminStats,
+      mocks.fetchAdminQueues,
+      mocks.fetchAdminExaminers,
+      mocks.fetchExaminerAssignments,
+    ]) {
+      request.mockRejectedValue(new Error("offline"));
+    }
+    await failBackgroundRefetch(client, []);
+
+    expect(screen.getByRole("table", { name: "Open flags" })).toBeInTheDocument();
+    expect(screen.getByRole("table", { name: "Examiner workload" })).toBeInTheDocument();
+    expect(screen.getByTestId("assignment-list")).toBeInTheDocument();
+  });
+
+  it("shows each section's error when it never loaded", async () => {
+    mocks.fetchAdminQueues.mockReset().mockRejectedValue(new Error("offline"));
+    mocks.fetchAdminExaminers.mockReset().mockRejectedValue(new Error("offline"));
+    mocks.fetchExaminerAssignments.mockReset().mockRejectedValue(new Error("offline"));
+    renderPage();
+
+    expect(await screen.findByText(/Review queues could not be loaded/)).toBeInTheDocument();
+    expect(await screen.findByText(/Examiner workload could not be loaded/)).toBeInTheDocument();
+    expect(await screen.findByText(/Existing examiner assignments could not be loaded/)).toBeInTheDocument();
+  });
+
+  it("shows the error screen when the stats never loaded", async () => {
+    mocks.fetchAdminStats.mockReset().mockRejectedValue(new Error("offline"));
+    renderPage();
+    expect(await screen.findByText(/Failed to load admin stats/)).toBeInTheDocument();
   });
 });
